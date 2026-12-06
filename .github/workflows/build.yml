@@ -45,12 +45,27 @@ jobs:
           cmdline-tools-version: '14742923'
           packages: 'platforms;android-37.0 build-tools;37.0.0 platform-tools'
 
-      - name: Verify release signing keystore
+      - name: Prepare private release signing key
+        env:
+          BUNKER_URLTEST_KEYSTORE_BASE64: ${{ secrets.BUNKER_URLTEST_KEYSTORE_BASE64 }}
+          BUNKER_URLTEST_STORE_PASSWORD: ${{ secrets.BUNKER_URLTEST_STORE_PASSWORD }}
+          BUNKER_URLTEST_KEY_ALIAS: ${{ secrets.BUNKER_URLTEST_KEY_ALIAS }}
+          BUNKER_URLTEST_KEY_PASSWORD: ${{ secrets.BUNKER_URLTEST_KEY_PASSWORD }}
         run: |
-          if [ ! -s "app/bunker-release.jks" ]; then
-            echo "::error::Release signing keystore is missing. Refusing to publish an unsigned APK."
-            exit 1
-          fi
+          for name in BUNKER_URLTEST_KEYSTORE_BASE64 BUNKER_URLTEST_STORE_PASSWORD BUNKER_URLTEST_KEY_ALIAS BUNKER_URLTEST_KEY_PASSWORD; do
+            if [ -z "${!name}" ]; then
+              echo "::error::Missing GitHub Actions secret: $name"
+              exit 1
+            fi
+          done
+          KEY_DIR="$RUNNER_TEMP/bunker-signing"
+          mkdir -p "$KEY_DIR"
+          printf '%s' "$BUNKER_URLTEST_KEYSTORE_BASE64" | base64 --decode > "$KEY_DIR/bunker.jks"
+          test -s "$KEY_DIR/bunker.jks"
+          echo "BUNKER_URLTEST_KEYSTORE_PATH=$KEY_DIR/bunker.jks" >> "$GITHUB_ENV"
+          echo "BUNKER_URLTEST_STORE_PASSWORD=$BUNKER_URLTEST_STORE_PASSWORD" >> "$GITHUB_ENV"
+          echo "BUNKER_URLTEST_KEY_ALIAS=$BUNKER_URLTEST_KEY_ALIAS" >> "$GITHUB_ENV"
+          echo "BUNKER_URLTEST_KEY_PASSWORD=$BUNKER_URLTEST_KEY_PASSWORD" >> "$GITHUB_ENV"
 
       - name: Build Release APK
         run: |
