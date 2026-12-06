@@ -7,7 +7,7 @@ data class CheckResult(
     val httpCode: Int?
 ) {
     val available: Boolean
-        get() = httpCode != null
+        get() = httpCode != null && httpCode in 200..399
 
     val label: String
         get() = latencyMs?.let { "$it ms" } ?: "НЕТ ДОСТУПА"
