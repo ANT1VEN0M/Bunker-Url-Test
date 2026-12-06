@@ -22,9 +22,9 @@ android {
     signingConfigs {
         create("release") {
             storeFile = file("bunker-release.jks")
-            storePassword = "bunker2026"
-            keyAlias = "bunker"
-            keyPassword = "bunker2026"
+            storePassword = System.getenv("ANDROID_KEYSTORE_PASSWORD").orEmpty()
+            keyAlias = System.getenv("ANDROID_KEY_ALIAS").orEmpty()
+            keyPassword = System.getenv("ANDROID_KEY_PASSWORD").orEmpty()
             enableV1Signing = true
             enableV2Signing = true
         }
