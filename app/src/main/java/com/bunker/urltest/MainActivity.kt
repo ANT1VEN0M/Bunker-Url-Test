@@ -92,7 +92,7 @@ class MainActivity : AppCompatActivity() {
                 .setTitle("Доступно обновление v${update.version}")
                 .setMessage(update.notes.ifBlank { "Вышла новая версия Bunker URL Test." })
                 .setNegativeButton("ПОЗЖЕ", null)
-                .setPositiveButton("ОТКРЫТЬ РЕЛИЗ") { _, _ ->
+                .setPositiveButton("СКАЧАТЬ APK") { _, _ ->
                     startActivity(Intent(Intent.ACTION_VIEW, android.net.Uri.parse(update.releaseUrl)))
                 }
                 .show()
