@@ -85,6 +85,18 @@ class MainActivity : AppCompatActivity() {
         super.onCreate(savedInstanceState)
         WindowCompat.setDecorFitsSystemWindows(window, false)
         setContentView(R.layout.activity_main)
+        lifecycleScope.launch {
+            val update = ReleaseUpdateChecker.check(this@MainActivity) ?: return@launch
+            if (isFinishing || isDestroyed) return@launch
+            AlertDialog.Builder(this@MainActivity)
+                .setTitle("Доступно обновление v${update.version}")
+                .setMessage(update.notes.ifBlank { "Вышла новая версия Bunker URL Test." })
+                .setNegativeButton("ПОЗЖЕ", null)
+                .setPositiveButton("ОТКРЫТЬ РЕЛИЗ") { _, _ ->
+                    startActivity(Intent(Intent.ACTION_VIEW, android.net.Uri.parse(update.releaseUrl)))
+                }
+                .show()
+        }
 
         val container = findViewById<LinearLayout>(R.id.mainContentContainer)
         ViewCompat.setOnApplyWindowInsetsListener(container) { view, insets ->
