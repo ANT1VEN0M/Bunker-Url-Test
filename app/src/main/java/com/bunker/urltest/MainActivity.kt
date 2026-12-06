@@ -124,7 +124,6 @@ class MainActivity : AppCompatActivity() {
         }
 
         renderSelectedApps()
-        startMonitoring()
 
         if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.TIRAMISU) {
             if (ContextCompat.checkSelfPermission(this, Manifest.permission.POST_NOTIFICATIONS) != PackageManager.PERMISSION_GRANTED) {
@@ -132,7 +131,19 @@ class MainActivity : AppCompatActivity() {
             }
         }
 
-        UrlTestMonitorService.start(this)
+    }
+
+    override fun onStart() {
+        super.onStart()
+        UrlTestMonitorService.stop(this)
+        if (monitoring) startMonitoring()
+    }
+
+    override fun onStop() {
+        monitoringJob?.cancel()
+        monitoringJob = null
+        if (monitoring) UrlTestMonitorService.start(this)
+        super.onStop()
     }
 
     private fun installedLaunchableApps(): List<LaunchableApp> {
