@@ -122,9 +122,9 @@ object AppNetworkChecker {
             conn.setRequestProperty("Connection", "close")
             conn.setRequestProperty("Accept", "*/*")
             conn.setRequestProperty("Range", "bytes=0-0")
-            conn.responseCode
+            val responseCode = conn.responseCode
             val latency = (System.nanoTime() - startTime) / 1_000_000
-            Pair(true, latency)
+            Pair(responseCode in 200..399, latency)
         } catch (_: Throwable) {
             Pair(false, null)
         } finally {
