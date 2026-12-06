@@ -55,7 +55,8 @@ jobs:
           TAG_NAME="${GITHUB_REF_NAME:-v1.1.2}"
           APK_FILE=$(find app/build/outputs/apk/release/ -name "*.apk" | head -n 1)
           if [ -z "$APK_FILE" ]; then
-            APK_FILE=$(find app/build/outputs/apk/debug/ -name "*.apk" | head -n 1)
+            echo "::error::Release APK was not produced. Refusing to publish a debug APK."
+            exit 1
           fi
           echo "Found APK: $APK_FILE"
           cp "$APK_FILE" "release-apk/Bunker-Url-Test-${TAG_NAME}-universal.apk"
