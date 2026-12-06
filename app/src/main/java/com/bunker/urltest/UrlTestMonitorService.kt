@@ -44,10 +44,7 @@ class UrlTestMonitorService : Service() {
         }
 
         fun stop(context: Context) {
-            val intent = Intent(context, UrlTestMonitorService::class.java).apply {
-                action = ACTION_STOP
-            }
-            context.startService(intent)
+            context.stopService(Intent(context, UrlTestMonitorService::class.java))
         }
     }
 
