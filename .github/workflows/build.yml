@@ -36,6 +36,13 @@ jobs:
           cmdline-tools-version: '14742923'
           packages: 'platforms;android-37.0 build-tools;37.0.0 platform-tools'
 
+      - name: Verify release signing keystore
+        run: |
+          if [ ! -s "app/bunker-release.jks" ]; then
+            echo "::error::Release signing keystore is missing. Refusing to publish an unsigned APK."
+            exit 1
+          fi
+
       - name: Build Release APK
         run: |
           echo "sdk.dir=${ANDROID_HOME}" > local.properties
