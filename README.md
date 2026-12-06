@@ -2,7 +2,7 @@
   <img src="app/src/main/res/drawable/mascot1.png" width="128" alt="Bunker URL Test Mascot">
 </p>
 
-<h1 align="center">BUNKER URL TEST (v1.1.2 Universal)</h1>
+<h1 align="center">BUNKER URL TEST (v1.1.3 Universal)</h1>
 
 <p align="center">
   <b>Автономный монитор доступности интернет-сервисов и цензуры ТСПУ для Android</b><br>
@@ -10,8 +10,8 @@
 </p>
 
 <p align="center">
-  <a href="https://github.com/ANT1VEN0M/Bunker-Url-Test/releases/latest"><b>Скачать APK (v1.1.2)</b></a> ·
-  <a href="https://ghfast.top/https://github.com/ANT1VEN0M/Bunker-Url-Test/releases/download/v1.1.2/Bunker-Url-Test-v1.1.2-universal.apk"><b>Зеркало РФ (ghfast)</b></a> ·
+  <a href="https://github.com/ANT1VEN0M/Bunker-Url-Test/releases/latest"><b>Скачать APK (v1.1.3)</b></a> ·
+  <a href="https://ghfast.top/https://github.com/ANT1VEN0M/Bunker-Url-Test/releases/download/v1.1.3/Bunker-Url-Test-v1.1.3-universal.apk"><b>Зеркало РФ (ghfast)</b></a> ·
   <a href="https://t.me/BUNKER_KOTA">Telegram Канал</a> ·
   <a href="https://t.me/BUNKER_K0TA">Чат Бункер Кота</a>
 </p>
@@ -30,7 +30,7 @@
 
 ---
 
-## 🚀 Что нового в версии v1.1.2 Universal
+## 🚀 Что нового в версии v1.1.3 Universal
 
 1. 📐 **Полноэкранный дизайн Edge-to-Edge:**
    - Полностью устранено наложение шапки приложения на системную шторку (Status Bar / Display Cutout).
