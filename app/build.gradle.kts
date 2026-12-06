@@ -19,14 +19,26 @@ android {
         }
     }
 
+    val signingStorePath = System.getenv("BUNKER_URLTEST_KEYSTORE_PATH")
+    val signingStorePassword = System.getenv("BUNKER_URLTEST_STORE_PASSWORD")
+    val signingKeyAlias = System.getenv("BUNKER_URLTEST_KEY_ALIAS")
+    val signingKeyPassword = System.getenv("BUNKER_URLTEST_KEY_PASSWORD")
+    val releaseSigningReady = !signingStorePath.isNullOrBlank() &&
+        !signingStorePassword.isNullOrBlank() &&
+        !signingKeyAlias.isNullOrBlank() &&
+        !signingKeyPassword.isNullOrBlank() &&
+        file(signingStorePath).exists()
+
     signingConfigs {
         create("release") {
-            storeFile = file("bunker-release.jks")
-            storePassword = "bunker2026"
-            keyAlias = "bunker"
-            keyPassword = "bunker2026"
-            enableV1Signing = true
-            enableV2Signing = true
+            if (releaseSigningReady) {
+                storeFile = file(signingStorePath!!)
+                storePassword = signingStorePassword!!
+                keyAlias = signingKeyAlias!!
+                keyPassword = signingKeyPassword!!
+                enableV1Signing = true
+                enableV2Signing = true
+            }
         }
     }
 
@@ -37,7 +49,7 @@ android {
                 getDefaultProguardFile("proguard-android-optimize.txt"),
                 "proguard-rules.pro"
             )
-            signingConfig = signingConfigs.getByName("release")
+            if (releaseSigningReady) signingConfig = signingConfigs.getByName("release")
         }
     }
     compileOptions {
