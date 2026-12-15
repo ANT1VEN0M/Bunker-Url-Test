@@ -13,6 +13,7 @@ class UrlTestWorker(context: Context, params: WorkerParameters) : CoroutineWorke
 
         val targets = UrlChecker.targets(applicationContext)
         val results = UrlChecker.checkAll(targets)
+        AvailabilityHistoryStore.record(applicationContext, results)
         if (isStopped) return@withContext Result.failure()
 
         UrlTestWidget.render(applicationContext, results)

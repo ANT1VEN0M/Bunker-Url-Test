@@ -125,6 +125,17 @@
         <Button
             android:textSize="14sp"
             android:textStyle="bold"
+            android:textColor="@color/bunker_text_secondary"
+            android:id="@+id/historyButton"
+            android:background="@drawable/bunker_button_secondary"
+            android:layout_width="match_parent"
+            android:layout_height="@dimen/bunker_touch_target"
+            android:layout_marginTop="@dimen/bunker_space_sm"
+            android:text="◷  ИСТОРИЯ И ДОСТУПНОСТЬ"
+            android:textAllCaps="false"/>
+        <Button
+            android:textSize="14sp"
+            android:textStyle="bold"
             android:textColor="@color/bunker_text"
             android:id="@+id/auditButton"
             android:background="@drawable/bunker_button_primary"
