@@ -102,7 +102,7 @@ object AvailabilityHistoryStore {
                     for (bucket in 23 downTo 0) {
                         val from = now - (bucket + 1L) * 60L * 60L * 1000L
                         val to = now - bucket.toLong() * 60L * 60L * 1000L
-                        val values = recent.filter { it.optLong("at") in from until to }
+                        val values = recent.filter { it.optLong("at") in (from until to) }
                         if (values.isEmpty()) append('·') else {
                             val percent = values.count { it.optBoolean("available") }.toDouble() / values.size
                             append(when {
