@@ -2,7 +2,7 @@
   <img src="app/src/main/res/drawable/mascot1.png" width="128" alt="Bunker URL Test Mascot">
 </p>
 
-<h1 align="center">BUNKER URL TEST (v1.1.4 Universal)</h1>
+<h1 align="center">BUNKER URL TEST (v1.1.5 Universal)</h1>
 
 <p align="center">
   <b>Автономный монитор доступности интернет-сервисов и цензуры ТСПУ для Android</b><br>
@@ -10,8 +10,8 @@
 </p>
 
 <p align="center">
-  <a href="https://github.com/ANT1VEN0M/Bunker-Url-Test/releases/latest"><b>Скачать APK (v1.1.4)</b></a> ·
-  <a href="https://ghfast.top/https://github.com/ANT1VEN0M/Bunker-Url-Test/releases/download/v1.1.4/Bunker-Url-Test-v1.1.4-universal.apk"><b>Зеркало РФ (ghfast)</b></a> ·
+  <a href="https://github.com/ANT1VEN0M/Bunker-Url-Test/releases/latest"><b>Скачать APK (v1.1.5)</b></a> ·
+  <a href="https://ghfast.top/https://github.com/ANT1VEN0M/Bunker-Url-Test/releases/download/v1.1.5/Bunker-Url-Test-v1.1.5-universal.apk"><b>Зеркало РФ (ghfast)</b></a> ·
   <a href="https://t.me/BUNKER_KOTA">Telegram Канал</a> ·
   <a href="https://t.me/BUNKER_K0TA">Чат Бункер Кота</a>
 </p>
@@ -30,7 +30,13 @@
 
 ---
 
-## 🚀 Что нового в версии v1.1.4 Universal
+## 🚀 Что нового в версии v1.1.5 Universal
+
+- Ограничено число одновременных сетевых проверок: не более 6, чтобы большие пользовательские списки не создавали сотни соединений.
+- Главный экран, фоновый мониторинг и виджет используют общий механизм проверки.
+- HTTP 4xx/5xx явно отображаются как недоступность с кодом ответа, а не как успешное соединение.
+- Отмена проверок корректно пробрасывается, а виджет не ставит дублирующие задания обновления.
+- Фоновое обновление виджета ждёт доступную сеть.
 
 1. 📐 **Полноэкранный дизайн Edge-to-Edge:**
    - Полностью устранено наложение шапки приложения на системную шторку (Status Bar / Display Cutout).

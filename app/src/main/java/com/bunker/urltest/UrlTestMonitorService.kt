@@ -90,15 +90,7 @@ class UrlTestMonitorService : Service() {
             val appLabels = installedAppLabels()
             while (isActive) {
                 val targets = UrlChecker.targets(this@UrlTestMonitorService)
-                val serviceResults = coroutineScope {
-                    targets.map { target ->
-                        async {
-                            withTimeoutOrNull(2600L) {
-                                UrlChecker.check(target)
-                            } ?: CheckResult(target.first, target.second, null, null)
-                        }
-                    }.awaitAll()
-                }
+                val serviceResults = UrlChecker.checkAll(targets)
 
                 val selectedAppPackages = getSharedPreferences("selected_apps", Context.MODE_PRIVATE)
                     .getStringSet("packages", emptySet()) ?: emptySet()

@@ -9,7 +9,10 @@ import android.content.Intent
 import android.graphics.Color
 import android.view.View
 import android.widget.RemoteViews
-import androidx.work.OneTimeWorkRequest
+import androidx.work.Constraints
+import androidx.work.ExistingWorkPolicy
+import androidx.work.NetworkType
+import androidx.work.OneTimeWorkRequestBuilder
 import androidx.work.WorkManager
 
 class UrlTestWidget : AppWidgetProvider() {
@@ -18,11 +21,27 @@ class UrlTestWidget : AppWidgetProvider() {
         for (id in appWidgetIds) {
             show(context, appWidgetManager, id)
         }
-        val request = OneTimeWorkRequest.Builder(UrlTestWorker::class.java).build()
-        WorkManager.getInstance(context).enqueue(request)
+        enqueueRefresh(context)
     }
 
     companion object {
+        private const val REFRESH_WORK_NAME = "bunker-url-widget-refresh"
+
+        private fun enqueueRefresh(context: Context) {
+            val request = OneTimeWorkRequestBuilder<UrlTestWorker>()
+                .setConstraints(
+                    Constraints.Builder()
+                        .setRequiredNetworkType(NetworkType.CONNECTED)
+                        .build()
+                )
+                .build()
+            WorkManager.getInstance(context).enqueueUniqueWork(
+                REFRESH_WORK_NAME,
+                ExistingWorkPolicy.KEEP,
+                request
+            )
+        }
+
         private fun views(context: Context): RemoteViews {
             val v = RemoteViews(context.packageName, R.layout.widget_url_test)
             val openIntent = PendingIntent.getActivity(
