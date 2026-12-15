@@ -131,6 +131,9 @@ class MainActivity : AppCompatActivity() {
         findViewById<Button>(R.id.auditButton).setOnClickListener {
             auditConfiguredAddresses()
         }
+        findViewById<Button>(R.id.historyButton).setOnClickListener {
+            showHistoryDialog()
+        }
         checkButton.setOnClickListener {
             toggleMonitoring()
         }
@@ -368,6 +371,7 @@ class MainActivity : AppCompatActivity() {
                 syncRows(targets)
 
                 val resultsList = UrlChecker.checkAll(targets)
+                AvailabilityHistoryStore.record(this@MainActivity, resultsList)
                 resultsList.forEach { result ->
                     updateTargetRow(result)
                 }
@@ -377,6 +381,23 @@ class MainActivity : AppCompatActivity() {
                 delay(15_000)
             }
         }
+    }
+
+    private fun showHistoryDialog() {
+        val report = AvailabilityHistoryStore.buildReport(this)
+        AlertDialog.Builder(this)
+            .setTitle("ИСТОРИЯ ДОСТУПНОСТИ · 24 ЧАСА")
+            .setMessage(report)
+            .setPositiveButton("ЗАКРЫТЬ", null)
+            .setNeutralButton("ОЧИСТИТЬ") { _, _ ->
+                AlertDialog.Builder(this)
+                    .setTitle("ОЧИСТИТЬ ИСТОРИЮ?")
+                    .setMessage("Все локальные записи доступности будут удалены.")
+                    .setNegativeButton("ОТМЕНА", null)
+                    .setPositiveButton("УДАЛИТЬ") { _, _ -> AvailabilityHistoryStore.clear(this) }
+                    .show()
+            }
+            .show()
     }
 
     private suspend fun checkSelectedApps() {
