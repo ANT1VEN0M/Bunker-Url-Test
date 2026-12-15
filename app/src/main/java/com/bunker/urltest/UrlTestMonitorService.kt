@@ -91,6 +91,7 @@ class UrlTestMonitorService : Service() {
             while (isActive) {
                 val targets = UrlChecker.targets(this@UrlTestMonitorService)
                 val serviceResults = UrlChecker.checkAll(targets)
+                AvailabilityHistoryStore.record(this@UrlTestMonitorService, serviceResults)
 
                 val selectedAppPackages = getSharedPreferences("selected_apps", Context.MODE_PRIVATE)
                     .getStringSet("packages", emptySet()) ?: emptySet()
