@@ -9,8 +9,12 @@ import kotlinx.coroutines.withContext
 class UrlTestWorker(context: Context, params: WorkerParameters) : CoroutineWorker(context, params) {
 
     override suspend fun doWork(): Result = withContext(Dispatchers.IO) {
+        if (isStopped) return@withContext Result.failure()
+
         val targets = UrlChecker.targets(applicationContext)
-        val results = targets.map { UrlChecker.check(it) }
+        val results = UrlChecker.checkAll(targets)
+        if (isStopped) return@withContext Result.failure()
+
         UrlTestWidget.render(applicationContext, results)
         Result.success()
     }
