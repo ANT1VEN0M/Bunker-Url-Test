@@ -89,7 +89,7 @@ jobs:
           make_latest: true
           files: release-apk/*.apk
           body: |
-            🛡️ **BUNKER URL TEST v${{ steps.version.outputs.version }} — обновление надёжности**
+            🛡️ **BUNKER URL TEST v${{ steps.version.outputs.version }} — история доступности**
 
             ### ⚡ Что нового:
             - Ограничено число одновременных проверок: максимум 6 сетевых запросов одновременно.
