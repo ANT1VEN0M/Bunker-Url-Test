@@ -83,13 +83,13 @@ jobs:
         uses: softprops/action-gh-release@v2
         with:
           tag_name: ${{ startsWith(github.ref, 'refs/tags/') && github.ref_name || format('v{0}', steps.version.outputs.version) }}
-          name: "Bunker URL Test v${{ steps.version.outputs.version }} — Reliability Update"
+          name: "Bunker URL Test v${{ steps.version.outputs.version }} — Connection Alerts"
           draft: false
           prerelease: false
           make_latest: true
           files: release-apk/*.apk
           body: |
-            🛡️ **BUNKER URL TEST v${{ steps.version.outputs.version }} — история доступности**
+            🛡️ **BUNKER URL TEST v${{ steps.version.outputs.version }} — уведомления о состоянии сети**
 
             ### ⚡ Что нового:
             - Ограничено число одновременных проверок: максимум 6 сетевых запросов одновременно.
@@ -97,6 +97,8 @@ jobs:
             - HTTP 4xx/5xx показываются как недоступность с точным кодом ответа.
             - Исправлена обработка отмены сетевых задач.
             - Виджет не создаёт дублирующие задания обновления и ждёт доступную сеть.
-            - Добавлена локальная история доступности за 24 часа, процент uptime и почасовая шкала состояния.
-            - Историю можно очистить вручную; данные не покидают устройство.
+            - Добавлены уведомления при потере доступа к сервису/приложению и при восстановлении соединения.
+            - Уведомления включаются и выключаются отдельной кнопкой; повторные уведомления без смены состояния не отправляются.
+            - Сохранена локальная история доступности за 24 часа, процент успешных проверок и почасовая шкала.
+            - История и состояния мониторинга хранятся на устройстве.
             - Универсальная сборка для Android 7.0+ и поддерживаемых ABI.
