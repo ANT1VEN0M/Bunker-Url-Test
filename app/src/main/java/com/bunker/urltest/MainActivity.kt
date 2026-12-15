@@ -367,20 +367,10 @@ class MainActivity : AppCompatActivity() {
                 val targets = UrlChecker.targets(this@MainActivity)
                 syncRows(targets)
 
-                val deferreds = targets.map { target ->
-                    async(Dispatchers.IO) {
-                        val result = withTimeoutOrNull(2600L) {
-                            UrlChecker.check(target)
-                        } ?: CheckResult(target.first, target.second, null, null)
-
-                        withContext(Dispatchers.Main) {
-                            updateTargetRow(result)
-                        }
-                        result
-                    }
+                val resultsList = UrlChecker.checkAll(targets)
+                resultsList.forEach { result ->
+                    updateTargetRow(result)
                 }
-
-                val resultsList = deferreds.awaitAll()
                 UrlTestWidget.render(this@MainActivity, resultsList)
 
                 checkSelectedApps()
