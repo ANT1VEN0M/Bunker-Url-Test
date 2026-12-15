@@ -134,6 +134,19 @@ class MainActivity : AppCompatActivity() {
         findViewById<Button>(R.id.historyButton).setOnClickListener {
             showHistoryDialog()
         }
+        val alertsButton = findViewById<Button>(R.id.alertsButton)
+        refreshAlertsButton(alertsButton)
+        alertsButton.setOnClickListener {
+            val enabled = !MonitorAlertPreferences.isEnabled(this)
+            MonitorAlertPreferences.setEnabled(this, enabled)
+            refreshAlertsButton(alertsButton)
+            summary.visibility = View.VISIBLE
+            summary.text = if (enabled) {
+                "Уведомления о пропадании и восстановлении связи включены."
+            } else {
+                "Уведомления о смене доступности отключены."
+            }
+        }
         checkButton.setOnClickListener {
             toggleMonitoring()
         }
@@ -380,6 +393,14 @@ class MainActivity : AppCompatActivity() {
                 checkSelectedApps()
                 delay(15_000)
             }
+        }
+    }
+
+    private fun refreshAlertsButton(button: Button) {
+        button.text = if (MonitorAlertPreferences.isEnabled(this)) {
+            "🔔  УВЕДОМЛЕНИЯ: ВКЛЮЧЕНЫ"
+        } else {
+            "🔕  УВЕДОМЛЕНИЯ: ВЫКЛЮЧЕНЫ"
         }
     }
 
