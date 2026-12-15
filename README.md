@@ -2,7 +2,7 @@
   <img src="app/src/main/res/drawable/mascot1.png" width="128" alt="Bunker URL Test Mascot">
 </p>
 
-<h1 align="center">BUNKER URL TEST (v1.1.6 Universal)</h1>
+<h1 align="center">BUNKER URL TEST (v1.1.7 Universal)</h1>
 
 <p align="center">
   <b>Автономный монитор доступности интернет-сервисов и цензуры ТСПУ для Android</b><br>
@@ -10,8 +10,8 @@
 </p>
 
 <p align="center">
-  <a href="https://github.com/ANT1VEN0M/Bunker-Url-Test/releases/latest"><b>Скачать APK (v1.1.6)</b></a> ·
-  <a href="https://ghfast.top/https://github.com/ANT1VEN0M/Bunker-Url-Test/releases/download/v1.1.6/Bunker-Url-Test-v1.1.6-universal.apk"><b>Зеркало РФ (ghfast)</b></a> ·
+  <a href="https://github.com/ANT1VEN0M/Bunker-Url-Test/releases/latest"><b>Скачать APK (v1.1.7)</b></a> ·
+  <a href="https://ghfast.top/https://github.com/ANT1VEN0M/Bunker-Url-Test/releases/download/v1.1.7/Bunker-Url-Test-v1.1.7-universal.apk"><b>Зеркало РФ (ghfast)</b></a> ·
   <a href="https://t.me/BUNKER_KOTA">Telegram Канал</a> ·
   <a href="https://t.me/BUNKER_K0TA">Чат Бункер Кота</a>
 </p>
@@ -30,12 +30,14 @@
 
 ---
 
-## 🚀 Что нового в версии v1.1.6 Universal
+## 🚀 Что нового в версии v1.1.7 Universal
 
-- Локальная история доступности сервисов за последние 24 часа.
-- Процент доступности и количество проверок по каждому сервису.
-- Почасовая шкала состояния для быстрого просмотра перебоев.
-- История хранится только на устройстве и может быть очищена пользователем.
+- Уведомления при потере доступа к сервису или приложению и при восстановлении соединения.
+- Отдельный переключатель уведомлений на главном экране.
+- Первичная проверка запоминает исходное состояние и не отправляет ложные уведомления при первом запуске мониторинга.
+- Уведомления формируются только при смене состояния, без повторов каждые 15 секунд.
+- История доступности за 24 часа, процент успешных проверок и почасовая шкала сохранены.
+- История и состояния мониторинга хранятся локально на устройстве.
 
 ## Предыдущие изменения — v1.1.5 Universal
 

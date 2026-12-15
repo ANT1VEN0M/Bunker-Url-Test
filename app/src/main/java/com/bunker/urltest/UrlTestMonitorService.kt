@@ -107,6 +107,12 @@ class UrlTestMonitorService : Service() {
                     }.awaitAll()
                 }
 
+                MonitorAlertPreferences.recordTransitions(
+                    this@UrlTestMonitorService,
+                    serviceResults,
+                    appResults
+                )
+
                 val availableServices = serviceResults.count { it.available }
                 val totalServices = serviceResults.size
                 val availableApps = appResults.count { it.isAvailable }
