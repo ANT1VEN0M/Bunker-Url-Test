@@ -64,7 +64,7 @@ object UrlChecker {
                 readTimeout = READ_TIMEOUT_MS
                 instanceFollowRedirects = true
                 useCaches = false
-                setRequestProperty("User-Agent", "Bunker-URL-Test/1.1.5 (Android)")
+                setRequestProperty("User-Agent", "Bunker-URL-Test/1.1.7 (Android)")
                 setRequestProperty("Connection", "close")
                 setRequestProperty("Accept", "*/*")
             }

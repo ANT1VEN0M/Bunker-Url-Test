@@ -14,6 +14,9 @@ import androidx.work.ExistingWorkPolicy
 import androidx.work.NetworkType
 import androidx.work.OneTimeWorkRequestBuilder
 import androidx.work.WorkManager
+import java.text.SimpleDateFormat
+import java.util.Date
+import java.util.Locale
 
 class UrlTestWidget : AppWidgetProvider() {
 
@@ -76,8 +79,10 @@ class UrlTestWidget : AppWidgetProvider() {
                 "custom" to R.id.widget_custom
             )
 
+            val updatedAt = SimpleDateFormat("HH:mm", Locale.getDefault()).format(Date())
             for (widgetId in ids) {
                 val v = views(context)
+                v.setTextViewText(R.id.widget_updated, "Обновлено: $updatedAt")
                 for (result in data) {
                     val targetViewId = mapping[result.id] ?: if (result.id.startsWith("custom_")) R.id.widget_custom else null
                     if (targetViewId != null) {
