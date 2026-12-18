@@ -64,7 +64,7 @@
 4. 🔑 **Постоянный Release Keystore & Universal Target:**
    - Сгенерирован и подключён постоянный цифровой сертификат выпуска (срок действия до 2054 года).
    - Включена комбинированная цифровая подпись **V1 (JAR) + V2 (Full APK Signature)** для установки поверх предыдущих версий.
-   - Минимальная версия снижена до Android 7.0 (`minSdk = 24`), целевая `targetSdk = 34`.
+   - Минимальная версия снижена до Android 7.0 (`minSdk = 24`), целевая `targetSdk = 35`.
    - Полная универсальная поддержка всех архитектур процессоров: `arm64-v8a`, `armeabi-v7a`, `x86_64`, `x86`.
 
 ---
@@ -81,7 +81,7 @@ cd Bunker-Url-Test
 
 ---
 
-- 🚀 **OnPulse (Android v0.6.1):** [отдельный VPN-клиент на Xray](https://github.com/ANT1VEN0M/OnPulse) — [APK](https://github.com/ANT1VEN0M/OnPulse/releases/download/v0.6.1/OnPulse.apk).
+- 🚀 **OnPulse (Android v0.6.4):** [отдельный VPN-клиент на Xray](https://github.com/ANT1VEN0M/OnPulse) — [APK](https://github.com/ANT1VEN0M/OnPulse/releases/download/v0.6.4/OnPulse.apk).
 ## 🤝 Сообщество и поддержка
 
 - Разработчик: **Alexander Petrashkevich** (`KOT ANTIDOT` / `@k0tlux` / `@Titandarkness`)
