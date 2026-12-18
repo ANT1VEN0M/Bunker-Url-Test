@@ -2,7 +2,7 @@
   <img src="app/src/main/res/drawable/mascot1.png" width="128" alt="Bunker URL Test Mascot">
 </p>
 
-<h1 align="center">BUNKER URL TEST (v1.1.7 Universal)</h1>
+<h1 align="center">BUNKER URL TEST (v1.1.8 Universal)</h1>
 
 <p align="center">
   <b>Автономный монитор доступности интернет-сервисов и цензуры ТСПУ для Android</b><br>
@@ -10,8 +10,8 @@
 </p>
 
 <p align="center">
-  <a href="https://github.com/ANT1VEN0M/Bunker-Url-Test/releases/latest"><b>Скачать APK (v1.1.7)</b></a> ·
-  <a href="https://ghfast.top/https://github.com/ANT1VEN0M/Bunker-Url-Test/releases/download/v1.1.7/Bunker-Url-Test-v1.1.7-universal.apk"><b>Зеркало РФ (ghfast)</b></a> ·
+  <a href="https://github.com/ANT1VEN0M/Bunker-Url-Test/releases/latest"><b>Скачать APK (v1.1.8)</b></a> ·
+  <a href="https://ghfast.top/https://github.com/ANT1VEN0M/Bunker-Url-Test/releases/download/v1.1.8/Bunker-Url-Test-v1.1.8-universal.apk"><b>Зеркало РФ (ghfast)</b></a> ·
   <a href="https://t.me/BUNKER_KOTA">Telegram Канал</a> ·
   <a href="https://t.me/BUNKER_K0TA">Чат Бункер Кота</a>
 </p>
@@ -33,7 +33,14 @@
 
 ---
 
-## 🚀 Что нового в версии v1.1.7 Universal
+## 🚀 Что нового в версии v1.1.8 Universal
+
+- Кнопка «Поделиться» для истории доступности за 24 часа и результата аудита адресов.
+- Экспорт своих сервисов и импорт из буфера обмена в формате «Название ⇥ адрес».
+- Защита от добавления двух своих сервисов с одинаковым названием или адресом.
+- На виджет добавлено время последнего обновления.
+
+## Предыдущие изменения — v1.1.7 Universal
 
 - Уведомления при потере доступа к сервису или приложению и при восстановлении соединения.
 - Отдельный переключатель уведомлений на главном экране.
