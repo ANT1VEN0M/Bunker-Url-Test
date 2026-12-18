@@ -40,6 +40,7 @@ object CustomServiceStore {
 
     fun replaceBuiltIn(context: Context, builtInId: String, name: String, url: String): Boolean {
         if (name.isBlank() || !isValidUrl(url)) return false
+        if (findDuplicate(context, name, url) != null) return false
         hideBuiltIn(context, builtInId)
         add(context, name, url)
         return true
@@ -69,6 +70,7 @@ object CustomServiceStore {
 
     fun add(context: Context, name: String, url: String): CustomService? {
         if (name.isBlank() || !isValidUrl(url)) return null
+        if (findDuplicate(context, name, url) != null) return null
         val service = CustomService(
             id = UUID.randomUUID().toString().take(8),
             name = name.trim(),
@@ -82,11 +84,23 @@ object CustomServiceStore {
 
     fun update(context: Context, id: String, name: String, url: String): Boolean {
         if (name.isBlank() || !isValidUrl(url)) return false
+        if (findDuplicate(context, name, url, excludeId = id) != null) return false
         val list = getAll(context).map {
             if (it.id == id) it.copy(name = name.trim(), url = normalizeUrl(url)) else it
         }
         save(context, list)
         return true
+    }
+
+    private fun findDuplicate(context: Context, name: String, url: String, excludeId: String? = null): CustomService? {
+        val normalizedName = name.trim()
+        val normalizedUrl = normalizeUrl(url)
+        return getAll(context).firstOrNull { service ->
+            service.id != excludeId && (
+                service.name.equals(normalizedName, ignoreCase = true) ||
+                    service.url.equals(normalizedUrl, ignoreCase = true)
+            )
+        }
     }
 
     fun remove(context: Context, id: String) {
