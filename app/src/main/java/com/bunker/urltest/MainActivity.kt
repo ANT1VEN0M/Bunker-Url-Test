@@ -404,13 +404,25 @@ class MainActivity : AppCompatActivity() {
         }
     }
 
+    private fun shareText(title: String, text: String) {
+        val share = Intent(Intent.ACTION_SEND).apply {
+            type = "text/plain"
+            putExtra(Intent.EXTRA_SUBJECT, title)
+            putExtra(Intent.EXTRA_TEXT, text)
+        }
+        startActivity(Intent.createChooser(share, title))
+    }
+
     private fun showHistoryDialog() {
         val report = AvailabilityHistoryStore.buildReport(this)
         AlertDialog.Builder(this)
             .setTitle("ИСТОРИЯ ДОСТУПНОСТИ · 24 ЧАСА")
             .setMessage(report)
             .setPositiveButton("ЗАКРЫТЬ", null)
-            .setNeutralButton("ОЧИСТИТЬ") { _, _ ->
+            .setNeutralButton("ПОДЕЛИТЬСЯ") { _, _ ->
+                shareText("История доступности Bunker URL Test", report)
+            }
+            .setNegativeButton("ОЧИСТИТЬ") { _, _ ->
                 AlertDialog.Builder(this)
                     .setTitle("ОЧИСТИТЬ ИСТОРИЮ?")
                     .setMessage("Все локальные записи доступности будут удалены.")
@@ -587,9 +599,13 @@ class MainActivity : AppCompatActivity() {
                 }
 
                 if (service == null) {
-                    CustomServiceStore.add(this, name, url)
-                } else {
-                    CustomServiceStore.update(this, service.id, name, url)
+                    if (CustomServiceStore.add(this, name, url) == null) {
+                        urlInput.error = "Такой сервис уже есть"
+                        return@setOnClickListener
+                    }
+                } else if (!CustomServiceStore.update(this, service.id, name, url)) {
+                    urlInput.error = "Такой сервис уже есть"
+                    return@setOnClickListener
                 }
                 startMonitoring()
                 dialog.dismiss()
@@ -660,6 +676,9 @@ class MainActivity : AppCompatActivity() {
                 .setTitle("РЕЗУЛЬТАТ АУДИТА")
                 .setMessage(report)
                 .setPositiveButton("OK", null)
+                .setNeutralButton("ПОДЕЛИТЬСЯ") { _, _ ->
+                    shareText("Аудит адресов Bunker URL Test", report)
+                }
                 .show()
         }
     }
