@@ -108,6 +108,28 @@ object CustomServiceStore {
         save(context, list)
     }
 
+    fun exportText(context: Context): String =
+        getAll(context).joinToString("\n") { "${it.name}\t${it.url}" }
+
+    fun importText(context: Context, text: String): Int {
+        var added = 0
+        text.lineSequence().forEach { rawLine ->
+            val line = rawLine.trim().removePrefix("\uFEFF")
+            if (line.isBlank() || line.startsWith("#")) return@forEach
+            val parts = line.split('\t', limit = 2)
+            val rawUrl = (if (parts.size == 2) parts[1] else parts[0]).trim()
+            if (rawUrl.isBlank()) return@forEach
+            val name = if (parts.size == 2 && parts[0].isNotBlank()) {
+                parts[0].trim()
+            } else {
+                runCatching { Uri.parse(normalizeUrl(rawUrl)).host }.getOrNull()
+                    ?.takeIf { it.isNotBlank() } ?: rawUrl
+            }
+            if (add(context, name.take(60), rawUrl) != null) added++
+        }
+        return added
+    }
+
     private fun save(context: Context, services: List<CustomService>) {
         val arr = JSONArray()
         services.forEach { service ->
