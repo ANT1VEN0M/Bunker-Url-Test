@@ -1,6 +1,7 @@
 package com.bunker.urltest
 
 import android.Manifest
+import android.content.ClipboardManager
 import android.content.Context
 import android.content.Intent
 import android.content.pm.PackageManager
@@ -16,6 +17,7 @@ import android.widget.Button
 import android.widget.EditText
 import android.widget.LinearLayout
 import android.widget.TextView
+import android.widget.Toast
 import androidx.activity.result.contract.ActivityResultContracts
 import androidx.appcompat.app.AlertDialog
 import androidx.appcompat.app.AppCompatActivity
@@ -478,14 +480,36 @@ class MainActivity : AppCompatActivity() {
     private fun showAddServiceMenu() {
         AlertDialog.Builder(this)
             .setTitle("СЕРВИСЫ")
-            .setItems(arrayOf("＋ Добавить сервис", "Мои добавленные сервисы")) { _, which ->
+            .setItems(arrayOf("＋ Добавить сервис", "Мои добавленные сервисы", "⇩ Импорт своих сервисов из буфера")) { _, which ->
                 when (which) {
                     0 -> showServiceSourceMenu(null)
                     1 -> showCustomServiceDialog()
+                    2 -> importCustomServicesFromClipboard()
                 }
             }
             .setNegativeButton("ЗАКРЫТЬ", null)
             .show()
+    }
+
+    private fun importCustomServicesFromClipboard() {
+        val clipboard = getSystemService(ClipboardManager::class.java)
+        val clip = clipboard?.primaryClip
+        val text = if (clip != null && clip.itemCount > 0) {
+            clip.getItemAt(0)?.coerceToText(this)?.toString().orEmpty()
+        } else {
+            ""
+        }
+        if (text.isBlank()) {
+            Toast.makeText(this, "Буфер обмена пуст", Toast.LENGTH_SHORT).show()
+            return
+        }
+        val added = CustomServiceStore.importText(this, text)
+        Toast.makeText(
+            this,
+            if (added > 0) "Добавлено сервисов: $added" else "Новых сервисов не найдено",
+            Toast.LENGTH_SHORT
+        ).show()
+        if (added > 0) startMonitoring()
     }
 
     private fun showServiceSourceMenu(replace: CustomService?) {
@@ -539,6 +563,14 @@ class MainActivity : AppCompatActivity() {
             }
             .setPositiveButton("＋ ДОБАВИТЬ") { _, _ ->
                 showCustomServiceEditor(null)
+            }
+            .setNeutralButton("ЭКСПОРТ") { _, _ ->
+                val text = CustomServiceStore.exportText(this)
+                if (text.isBlank()) {
+                    Toast.makeText(this, "Своих сервисов пока нет", Toast.LENGTH_SHORT).show()
+                } else {
+                    shareText("Мои сервисы Bunker URL Test", text)
+                }
             }
             .setNegativeButton("ЗАКРЫТЬ", null)
             .show()
