@@ -96,7 +96,7 @@ cd Bunker-Url-Test
 
 ---
 
-- 🚀 **OnPulse (Android v0.6.4):** [отдельный VPN-клиент на Xray](https://github.com/ANT1VEN0M/OnPulse) — [APK](https://github.com/ANT1VEN0M/OnPulse/releases/download/v0.6.4/OnPulse.apk).
+- 🚀 **OnPulse (Android v0.6.5):** [отдельный VPN-клиент на Xray](https://github.com/ANT1VEN0M/OnPulse) — [APK](https://github.com/ANT1VEN0M/OnPulse/releases/download/v0.6.5/OnPulse.apk).
 ## 🤝 Сообщество и поддержка
 
 - Разработчик: **Alexander Petrashkevich** (`KOT ANTIDOT` / `@k0tlux` / `@Titandarkness`)
