@@ -22,7 +22,10 @@ object UrlChecker {
         Triple("google", "Google", "https://www.google.com/generate_204"),
         Triple("telegram", "Telegram", "https://t.me"),
         Triple("instagram", "Instagram", "https://www.instagram.com/"),
-        Triple("youtube", "YouTube", "https://www.youtube.com/generate_204")
+        Triple("youtube", "YouTube", "https://www.youtube.com/generate_204"),
+        Triple("cloudflare", "Cloudflare", "https://cp.cloudflare.com/generate_204"),
+        Triple("gstatic", "Gstatic", "https://connectivitycheck.gstatic.com/generate_204"),
+        Triple("firefox_portal", "Firefox", "https://detectportal.firefox.com/canonical.html")
     )
 
     fun targets(context: Context): List<Triple<String, String, String>> {
