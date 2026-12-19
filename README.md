@@ -36,7 +36,7 @@
 ## 🚀 Что нового в версии v1.1.9 Universal
 
 - Добавлены встроенные проверки Cloudflare (`cp.cloudflare.com/generate_204`), Gstatic (`connectivitycheck.gstatic.com/generate_204`) и Firefox (`detectportal.firefox.com/canonical.html`).
-- Все три цели можно скрыть в настройках списка, как и остальные встроенные сервисы.
+- Новые цели отображаются в общем списке на главном экране вместе с Google, Telegram, Instagram и YouTube.
 
 ## Предыдущие изменения — v1.1.8 Universal
 
