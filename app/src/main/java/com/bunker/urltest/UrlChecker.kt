@@ -6,16 +6,19 @@ import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.async
 import kotlinx.coroutines.awaitAll
 import kotlinx.coroutines.coroutineScope
+import kotlinx.coroutines.suspendCancellableCoroutine
 import kotlinx.coroutines.sync.Semaphore
 import kotlinx.coroutines.sync.withPermit
 import kotlinx.coroutines.withContext
 import kotlinx.coroutines.withTimeoutOrNull
-import java.net.HttpURLConnection
-import java.net.URL
+import okhttp3.Call
+import okhttp3.Callback
+import okhttp3.Request
+import okhttp3.Response
+import java.io.IOException
+import kotlin.coroutines.resume
 
 object UrlChecker {
-    private const val CONNECT_TIMEOUT_MS = 2500
-    private const val READ_TIMEOUT_MS = 2500
     private const val MAX_PARALLEL_CHECKS = 6
 
     private val builtInTargets: List<Triple<String, String, String>> = listOf(
@@ -50,40 +53,56 @@ object UrlChecker {
             async {
                 semaphore.withPermit {
                     withTimeoutOrNull(timeoutMs) {
-                        withContext(Dispatchers.IO) { check(target) }
+                        check(target)
                     } ?: CheckResult(target.first, target.second, null, null)
                 }
             }
         }.awaitAll()
     }
 
-    fun check(t: Triple<String, String, String>): CheckResult {
-        var conn: HttpURLConnection? = null
-        return try {
-            val startTime = System.nanoTime()
-            conn = (URL(t.third).openConnection() as HttpURLConnection).apply {
-                requestMethod = "GET"
-                connectTimeout = CONNECT_TIMEOUT_MS
-                readTimeout = READ_TIMEOUT_MS
-                instanceFollowRedirects = true
-                useCaches = false
-                setRequestProperty("User-Agent", "Bunker-URL-Test/1.1.7 (Android)")
-                setRequestProperty("Connection", "close")
-                setRequestProperty("Accept", "*/*")
-            }
+    suspend fun check(t: Triple<String, String, String>): CheckResult =
+        withContext(Dispatchers.IO) {
+            suspendCancellableCoroutine { cont ->
+                val startTime = System.nanoTime()
+                val request = try {
+                    Request.Builder()
+                        .url(t.third)
+                        .header("User-Agent", "Bunker-URL-Test/1.1.10 (Android)")
+                        .header("Connection", "close")
+                        .header("Accept", "*/*")
+                        .get()
+                        .build()
+                } catch (_: Exception) {
+                    if (cont.isActive) cont.resume(CheckResult(t.first, t.second, null, null))
+                    return@suspendCancellableCoroutine
+                }
 
-            val responseCode = conn.responseCode
-            val latencyMs = (System.nanoTime() - startTime) / 1_000_000
-            CheckResult(t.first, t.second, latencyMs, responseCode)
-        } catch (cancelled: CancellationException) {
-            throw cancelled
-        } catch (_: Exception) {
-            CheckResult(t.first, t.second, null, null)
-        } finally {
-            try {
-                conn?.disconnect()
-            } catch (_: Exception) {
+                val call = HttpClients.probe.newCall(request)
+                cont.invokeOnCancellation {
+                    try {
+                        call.cancel()
+                    } catch (_: Exception) {
+                    }
+                }
+                call.enqueue(object : Callback {
+                    override fun onFailure(call: Call, e: IOException) {
+                        if (cont.isActive) {
+                            cont.resume(CheckResult(t.first, t.second, null, null))
+                        }
+                    }
+
+                    override fun onResponse(call: Call, response: Response) {
+                        val latencyMs = (System.nanoTime() - startTime) / 1_000_000
+                        val code = response.code
+                        try {
+                            response.close()
+                        } catch (_: Exception) {
+                        }
+                        if (cont.isActive) {
+                            cont.resume(CheckResult(t.first, t.second, latencyMs, code))
+                        }
+                    }
+                })
             }
         }
-    }
 }

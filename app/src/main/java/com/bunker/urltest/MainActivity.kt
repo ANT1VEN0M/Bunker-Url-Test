@@ -93,7 +93,9 @@ class MainActivity : AppCompatActivity() {
             AlertDialog.Builder(this@MainActivity)
                 .setTitle("Доступно обновление v${update.version}")
                 .setMessage(update.notes.ifBlank { "Вышла новая версия Bunker URL Test." })
-                .setNegativeButton("ПОЗЖЕ", null)
+                .setNegativeButton("ПОЗЖЕ") { _, _ ->
+                    ReleaseUpdateChecker.dismiss(this@MainActivity, update.version)
+                }
                 .setPositiveButton("СКАЧАТЬ APK") { _, _ ->
                     startActivity(Intent(Intent.ACTION_VIEW, android.net.Uri.parse(update.releaseUrl)))
                 }
@@ -152,6 +154,8 @@ class MainActivity : AppCompatActivity() {
         checkButton.setOnClickListener {
             toggleMonitoring()
         }
+        monitoring = UrlTestMonitorService.isMonitoring(this)
+        updateCheckButton()
 
         renderSelectedApps()
 
@@ -165,15 +169,50 @@ class MainActivity : AppCompatActivity() {
 
     override fun onStart() {
         super.onStart()
+        syncMonitoringState()
         UrlTestMonitorService.stop(this)
         if (monitoring) startMonitoring()
+    }
+
+    override fun onResume() {
+        super.onResume()
+        syncMonitoringState()
     }
 
     override fun onStop() {
         monitoringJob?.cancel()
         monitoringJob = null
-        if (monitoring) UrlTestMonitorService.start(this)
+        if (monitoring) {
+            UrlTestMonitorService.start(this)
+        } else {
+            UrlTestMonitorService.stop(this)
+        }
         super.onStop()
+    }
+
+    private fun syncMonitoringState() {
+        val active = UrlTestMonitorService.isMonitoring(this)
+        if (active == monitoring) return
+        monitoring = active
+        updateCheckButton()
+        if (active) {
+            UrlTestMonitorService.stop(this)
+            startMonitoring()
+        } else {
+            monitoringJob?.cancel()
+            monitoringJob = null
+            UrlTestMonitorService.stop(this)
+        }
+    }
+
+    private fun updateCheckButton() {
+        if (monitoring) {
+            checkButton.text = "ОСТАНОВИТЬ ПРОВЕРКУ"
+            checkButton.setBackgroundResource(R.drawable.bunker_button_primary)
+        } else {
+            checkButton.text = "ЗАПУСТИТЬ ПРОВЕРКУ"
+            checkButton.setBackgroundResource(R.drawable.bunker_button_secondary)
+        }
     }
 
     private fun installedLaunchableApps(): List<LaunchableApp> {
@@ -386,7 +425,9 @@ class MainActivity : AppCompatActivity() {
                 syncRows(targets)
 
                 val resultsList = UrlChecker.checkAll(targets)
-                AvailabilityHistoryStore.record(this@MainActivity, resultsList)
+                withContext(Dispatchers.IO) {
+                    AvailabilityHistoryStore.record(this@MainActivity, resultsList)
+                }
                 resultsList.forEach { result ->
                     updateTargetRow(result)
                 }
@@ -416,23 +457,35 @@ class MainActivity : AppCompatActivity() {
     }
 
     private fun showHistoryDialog() {
-        val report = AvailabilityHistoryStore.buildReport(this)
-        AlertDialog.Builder(this)
-            .setTitle("ИСТОРИЯ ДОСТУПНОСТИ · 24 ЧАСА")
-            .setMessage(report)
-            .setPositiveButton("ЗАКРЫТЬ", null)
-            .setNeutralButton("ПОДЕЛИТЬСЯ") { _, _ ->
-                shareText("История доступности Bunker URL Test", report)
+        lifecycleScope.launch {
+            val report = withContext(Dispatchers.IO) {
+                AvailabilityHistoryStore.buildReport(this@MainActivity)
             }
-            .setNegativeButton("ОЧИСТИТЬ") { _, _ ->
-                AlertDialog.Builder(this)
-                    .setTitle("ОЧИСТИТЬ ИСТОРИЮ?")
-                    .setMessage("Все локальные записи доступности будут удалены.")
-                    .setNegativeButton("ОТМЕНА", null)
-                    .setPositiveButton("УДАЛИТЬ") { _, _ -> AvailabilityHistoryStore.clear(this) }
-                    .show()
-            }
-            .show()
+            if (isFinishing || isDestroyed) return@launch
+            AlertDialog.Builder(this@MainActivity)
+                .setTitle("ИСТОРИЯ ДОСТУПНОСТИ · 24 ЧАСА")
+                .setMessage(report)
+                .setPositiveButton("ЗАКРЫТЬ", null)
+                .setNeutralButton("ПОДЕЛИТЬСЯ") { _, _ ->
+                    shareText("История доступности Bunker URL Test", report)
+                }
+                .setNegativeButton("ОЧИСТИТЬ") { _, _ ->
+                    AlertDialog.Builder(this@MainActivity)
+                        .setTitle("ОЧИСТИТЬ ИСТОРИЮ?")
+                        .setMessage("Все локальные записи доступности будут удалены.")
+                        .setNegativeButton("ОТМЕНА", null)
+                        .setPositiveButton("УДАЛИТЬ") { _, _ ->
+                            lifecycleScope.launch {
+                                withContext(Dispatchers.IO) {
+                                    AvailabilityHistoryStore.clear(this@MainActivity)
+                                }
+                                Toast.makeText(this@MainActivity, "История очищена", Toast.LENGTH_SHORT).show()
+                            }
+                        }
+                        .show()
+                }
+                .show()
+        }
     }
 
     private suspend fun checkSelectedApps() {
@@ -440,7 +493,9 @@ class MainActivity : AppCompatActivity() {
         val selected = prefs.getStringSet("packages", emptySet()) ?: emptySet()
         if (selected.isEmpty()) return
 
-        val installed = installedLaunchableApps().associateBy { it.packageName }
+        val installed = withContext(Dispatchers.IO) {
+            installedLaunchableApps().associateBy { it.packageName }
+        }
 
         coroutineScope {
             selected.map { pkg ->
@@ -464,15 +519,13 @@ class MainActivity : AppCompatActivity() {
 
     private fun toggleMonitoring() {
         monitoring = !monitoring
+        UrlTestMonitorService.setMonitoring(this, monitoring)
+        updateCheckButton()
         if (monitoring) {
-            checkButton.text = "ОСТАНОВИТЬ ПРОВЕРКУ"
-            checkButton.setBackgroundResource(R.drawable.bunker_button_primary)
             startMonitoring()
-            UrlTestMonitorService.start(this)
         } else {
-            checkButton.text = "ЗАПУСТИТЬ ПРОВЕРКУ"
-            checkButton.setBackgroundResource(R.drawable.bunker_button_secondary)
             monitoringJob?.cancel()
+            monitoringJob = null
             UrlTestMonitorService.stop(this)
         }
     }
@@ -666,25 +719,39 @@ class MainActivity : AppCompatActivity() {
             return
         }
 
+        var auditJob: Job? = null
         val progress = AlertDialog.Builder(this)
             .setTitle("АУДИТ АДРЕСОВ")
             .setMessage("Проверяю ${targets.size} адресов...")
-            .setNegativeButton("СКРЫТЬ", null)
+            .setNegativeButton("СКРЫТЬ") { _, _ -> auditJob?.cancel() }
             .create()
         progress.show()
 
-        lifecycleScope.launch {
-            val resultsList = withContext(Dispatchers.IO) {
-                coroutineScope {
-                    targets.map { target ->
-                        async {
-                            withTimeoutOrNull(2600L) {
-                                UrlChecker.check(target)
-                            } ?: CheckResult(target.first, target.second, null, null)
-                        }
-                    }.awaitAll()
+        auditJob = lifecycleScope.launch {
+            var resultsList: List<CheckResult> = emptyList()
+            try {
+                resultsList = withContext(Dispatchers.IO) {
+                    coroutineScope {
+                        targets.map { target ->
+                            async {
+                                withTimeoutOrNull(2600L) {
+                                    UrlChecker.check(target)
+                                } ?: CheckResult(target.first, target.second, null, null)
+                            }
+                        }.awaitAll()
+                    }
                 }
+            } catch (cancelled: CancellationException) {
+                throw cancelled
+            } catch (_: Exception) {
+                if (progress.isShowing) progress.dismiss()
+                Toast.makeText(this@MainActivity, "Не удалось выполнить аудит", Toast.LENGTH_SHORT).show()
+                return@launch
+            } finally {
+                if (progress.isShowing) progress.dismiss()
             }
+            if (isFinishing || isDestroyed) return@launch
+
             val available = resultsList.count { it.available }
             val blocked = resultsList.filterNot { it.available }
 
@@ -698,10 +765,6 @@ class MainActivity : AppCompatActivity() {
                 } else {
                     append("🎉 Все настроенные сервисы отвечают!")
                 }
-            }
-
-            if (progress.isShowing) {
-                progress.dismiss()
             }
 
             AlertDialog.Builder(this@MainActivity)

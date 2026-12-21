@@ -10,8 +10,8 @@ android {
         applicationId = "com.bunker.urltest"
         minSdk = 24
         targetSdk = 35
-        versionCode = 14
-        versionName = "1.1.9"
+        versionCode = 15
+        versionName = "1.1.10"
 
         testInstrumentationRunner = "androidx.test.runner.AndroidJUnitRunner"
         ndk {
@@ -59,6 +59,7 @@ dependencies {
     implementation(libs.androidx.appcompat)
     implementation(libs.kotlinx.coroutines.android)
     implementation(libs.kotlinx.coroutines.core)
+    implementation(libs.okhttp)
     implementation(libs.work.runtime.ktx)
     implementation(libs.lifecycle.runtime.ktx)
     implementation("com.google.android.material:material:1.12.0")

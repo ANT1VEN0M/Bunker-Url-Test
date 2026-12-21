@@ -85,7 +85,9 @@ object CustomServiceStore {
     fun update(context: Context, id: String, name: String, url: String): Boolean {
         if (name.isBlank() || !isValidUrl(url)) return false
         if (findDuplicate(context, name, url, excludeId = id) != null) return false
-        val list = getAll(context).map {
+        val existing = getAll(context)
+        if (existing.none { it.id == id }) return false
+        val list = existing.map {
             if (it.id == id) it.copy(name = name.trim(), url = normalizeUrl(url)) else it
         }
         save(context, list)
@@ -150,7 +152,9 @@ object CustomServiceStore {
         return try {
             val uri = Uri.parse(normalizeUrl(value))
             val scheme = uri.scheme
-            (scheme == "https" || scheme == "http") && !uri.host.isNullOrBlank()
+            val port = uri.port
+            val portValid = port == -1 || port in 1..65535
+            (scheme == "https" || scheme == "http") && !uri.host.isNullOrBlank() && portValid
         } catch (_: Throwable) {
             false
         }

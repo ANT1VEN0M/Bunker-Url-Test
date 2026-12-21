@@ -27,8 +27,17 @@ class UrlTestWidget : AppWidgetProvider() {
         enqueueRefresh(context)
     }
 
+    override fun onReceive(context: Context, intent: Intent) {
+        if (intent.action == ACTION_REFRESH) {
+            enqueueRefresh(context)
+            return
+        }
+        super.onReceive(context, intent)
+    }
+
     companion object {
         private const val REFRESH_WORK_NAME = "bunker-url-widget-refresh"
+        private const val ACTION_REFRESH = "com.bunker.urltest.ACTION_WIDGET_REFRESH"
 
         private fun enqueueRefresh(context: Context) {
             val request = OneTimeWorkRequestBuilder<UrlTestWorker>()
@@ -56,7 +65,7 @@ class UrlTestWidget : AppWidgetProvider() {
             val refreshIntent = PendingIntent.getBroadcast(
                 context,
                 2,
-                Intent(context, UrlTestWidget::class.java).setAction(AppWidgetManager.ACTION_APPWIDGET_UPDATE),
+                Intent(context, UrlTestWidget::class.java).setAction(ACTION_REFRESH),
                 PendingIntent.FLAG_UPDATE_CURRENT or PendingIntent.FLAG_IMMUTABLE
             )
             v.setOnClickPendingIntent(R.id.widget_root, openIntent)

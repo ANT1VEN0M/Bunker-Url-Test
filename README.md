@@ -2,7 +2,7 @@
   <img src="app/src/main/res/drawable/mascot1.png" width="128" alt="Bunker URL Test Mascot">
 </p>
 
-<h1 align="center">BUNKER URL TEST (v1.1.9 Universal)</h1>
+<h1 align="center">BUNKER URL TEST (v1.1.10 Universal)</h1>
 
 <p align="center">
   <b>Автономный монитор доступности интернет-сервисов и цензуры ТСПУ для Android</b><br>
@@ -10,8 +10,8 @@
 </p>
 
 <p align="center">
-  <a href="https://github.com/ANT1VEN0M/Bunker-Url-Test/releases/latest"><b>Скачать APK (v1.1.9)</b></a> ·
-  <a href="https://ghfast.top/https://github.com/ANT1VEN0M/Bunker-Url-Test/releases/download/v1.1.9/Bunker-Url-Test-v1.1.9-universal.apk"><b>Зеркало РФ (ghfast)</b></a> ·
+  <a href="https://github.com/ANT1VEN0M/Bunker-Url-Test/releases/latest"><b>Скачать APK (v1.1.10)</b></a> ·
+  <a href="https://ghfast.top/https://github.com/ANT1VEN0M/Bunker-Url-Test/releases/download/v1.1.10/Bunker-Url-Test-v1.1.10-universal.apk"><b>Зеркало РФ (ghfast)</b></a> ·
   <a href="https://t.me/BUNKER_KOTA">Telegram Канал</a> ·
   <a href="https://t.me/BUNKER_K0TA">Чат Бункер Кота</a>
 </p>
@@ -33,7 +33,17 @@
 
 ---
 
-## 🚀 Что нового в версии v1.1.9 Universal
+## 🚀 Что нового в версии v1.1.10 Universal
+
+- Сетевые проверки переведены на OkHttp с корректной отменой запросов при остановке мониторинга и смене экрана.
+- Состояние мониторинга синхронизируется между главным экраном, сервисом, плиткой QS и виджетом; добавлено действие обновления виджета.
+- История доступности и список приложений загружаются в фоновом потоке — интерфейс не подвисает.
+- Аудит адресов закрывает диалог в любом случае и отменяется кнопкой «СКРЫТЬ».
+- Проверка обновлений кэшируется на 6 часов, учитывает отложенную версию и ограничивает размер ответа.
+- Усилена валидация пользовательских сервисов (id и порт), отключена резервная копия данных (`allowBackup=false`).
+- Обновлён дизайн в фирменной палитре Бункера: чёрный, белый и красный акценты.
+
+## Предыдущие изменения — v1.1.9 Universal
 
 - Добавлены встроенные проверки Cloudflare (`cp.cloudflare.com/generate_204`), Gstatic (`connectivitycheck.gstatic.com/generate_204`) и Firefox (`detectportal.firefox.com/canonical.html`).
 - Новые цели отображаются в общем списке на главном экране вместе с Google, Telegram, Instagram и YouTube.
@@ -96,7 +106,7 @@ cd Bunker-Url-Test
 
 ---
 
-- 🚀 **OnPulse (Android v0.6.5):** [отдельный VPN-клиент на Xray](https://github.com/ANT1VEN0M/OnPulse) — [APK](https://github.com/ANT1VEN0M/OnPulse/releases/download/v0.6.5/OnPulse.apk).
+- 🚀 **OnPulse (Android v0.6.6):** [отдельный VPN-клиент на Xray](https://github.com/ANT1VEN0M/OnPulse) — [APK](https://github.com/ANT1VEN0M/OnPulse/releases/download/v0.6.6/OnPulse.apk).
 ## 🤝 Сообщество и поддержка
 
 - Разработчик: **Alexander Petrashkevich** (`KOT ANTIDOT` / `@k0tlux` / `@Titandarkness`)

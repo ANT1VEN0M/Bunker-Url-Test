@@ -11,6 +11,7 @@ import android.content.pm.ServiceInfo
 import android.os.Build
 import android.os.IBinder
 import androidx.core.app.NotificationCompat
+import kotlinx.coroutines.CancellationException
 import kotlinx.coroutines.CoroutineScope
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.Job
@@ -31,8 +32,22 @@ class UrlTestMonitorService : Service() {
         const val ACTION_STOP = "com.bunker.urltest.STOP_MONITOR"
         private const val CHANNEL_ID = "bunker_url_monitor"
         private const val NOTIFICATION_ID = 4201
+        private const val PREFS = "monitor"
+        private const val KEY_ACTIVE = "active"
+
+        fun isMonitoring(context: Context): Boolean =
+            context.getSharedPreferences(PREFS, Context.MODE_PRIVATE)
+                .getBoolean(KEY_ACTIVE, true)
+
+        fun setMonitoring(context: Context, active: Boolean) {
+            context.getSharedPreferences(PREFS, Context.MODE_PRIVATE)
+                .edit()
+                .putBoolean(KEY_ACTIVE, active)
+                .apply()
+        }
 
         fun start(context: Context) {
+            setMonitoring(context, true)
             val intent = Intent(context, UrlTestMonitorService::class.java).apply {
                 action = ACTION_START
             }
@@ -43,6 +58,7 @@ class UrlTestMonitorService : Service() {
             }
         }
 
+        /** Stops the background service without changing the user's monitoring preference. */
         fun stop(context: Context) {
             context.stopService(Intent(context, UrlTestMonitorService::class.java))
         }
@@ -69,6 +85,7 @@ class UrlTestMonitorService : Service() {
 
     override fun onStartCommand(intent: Intent?, flags: Int, startId: Int): Int {
         if (intent?.action == ACTION_STOP) {
+            setMonitoring(this, false)
             stopForeground(STOP_FOREGROUND_REMOVE)
             stopSelf()
             return START_NOT_STICKY
@@ -89,62 +106,80 @@ class UrlTestMonitorService : Service() {
         monitorJob = scope.launch(Dispatchers.IO) {
             val appLabels = installedAppLabels()
             while (isActive) {
-                val targets = UrlChecker.targets(this@UrlTestMonitorService)
-                val serviceResults = UrlChecker.checkAll(targets)
-                AvailabilityHistoryStore.record(this@UrlTestMonitorService, serviceResults)
-
-                val selectedAppPackages = getSharedPreferences("selected_apps", Context.MODE_PRIVATE)
-                    .getStringSet("packages", emptySet()) ?: emptySet()
-
-                val appResults = coroutineScope {
-                    selectedAppPackages.map { pkg ->
-                        async {
-                            val label = appLabels[pkg] ?: pkg
-                            withTimeoutOrNull(3000L) {
-                                AppNetworkChecker.check(pkg, label)
-                            } ?: AppNetworkResult(pkg, label, emptyList(), emptyList(), null, false)
-                        }
-                    }.awaitAll()
-                }
-
-                MonitorAlertPreferences.recordTransitions(
-                    this@UrlTestMonitorService,
-                    serviceResults,
-                    appResults
-                )
-
-                val availableServices = serviceResults.count { it.available }
-                val totalServices = serviceResults.size
-                val availableApps = appResults.count { it.isAvailable }
-                val totalApps = appResults.size
-
-                val title = "$availableServices/$totalServices сервисов • $availableApps/$totalApps приложений"
-                val body = buildString {
-                    val deadServices = serviceResults.filterNot { it.available }
-                    if (deadServices.isNotEmpty()) {
-                        append("⚠️ Блок: ")
-                        append(deadServices.joinToString(", ") { it.title })
-                        append("\n")
-                    }
-                    val deadApps = appResults.filterNot { it.isAvailable }
-                    if (deadApps.isNotEmpty()) {
-                        append("❌ Недоступно: ")
-                        append(deadApps.joinToString(", ") { it.appLabel })
-                    } else if (deadServices.isEmpty()) {
-                        append("Все проверяемые сервисы доступны")
+                try {
+                    runMonitorCycle(appLabels)
+                } catch (cancelled: CancellationException) {
+                    throw cancelled
+                } catch (error: Throwable) {
+                    try {
+                        manager.notify(
+                            NOTIFICATION_ID,
+                            notification(
+                                "Ошибка мониторинга",
+                                "Цикл проверки прерван, повтор через 15 секунд"
+                            )
+                        )
+                    } catch (_: Throwable) {
                     }
                 }
-
-                val updatedNotification = notification(title, body)
-                manager.notify(NOTIFICATION_ID, updatedNotification)
-
-                UrlTestWidget.render(this@UrlTestMonitorService, serviceResults)
-
                 delay(15_000)
             }
         }
 
         return START_STICKY
+    }
+
+    private suspend fun runMonitorCycle(appLabels: Map<String, String>) {
+        val targets = UrlChecker.targets(this)
+        val serviceResults = UrlChecker.checkAll(targets)
+        AvailabilityHistoryStore.record(this, serviceResults)
+
+        val selectedAppPackages = getSharedPreferences("selected_apps", Context.MODE_PRIVATE)
+            .getStringSet("packages", emptySet()) ?: emptySet()
+
+        val appResults = coroutineScope {
+            selectedAppPackages.map { pkg ->
+                async {
+                    val label = appLabels[pkg] ?: pkg
+                    withTimeoutOrNull(3000L) {
+                        AppNetworkChecker.check(pkg, label)
+                    } ?: AppNetworkResult(pkg, label, emptyList(), emptyList(), null, false)
+                }
+            }.awaitAll()
+        }
+
+        MonitorAlertPreferences.recordTransitions(
+            this,
+            serviceResults,
+            appResults
+        )
+
+        val availableServices = serviceResults.count { it.available }
+        val totalServices = serviceResults.size
+        val availableApps = appResults.count { it.isAvailable }
+        val totalApps = appResults.size
+
+        val title = "$availableServices/$totalServices сервисов • $availableApps/$totalApps приложений"
+        val body = buildString {
+            val deadServices = serviceResults.filterNot { it.available }
+            if (deadServices.isNotEmpty()) {
+                append("⚠️ Блок: ")
+                append(deadServices.joinToString(", ") { it.title })
+                append("\n")
+            }
+            val deadApps = appResults.filterNot { it.isAvailable }
+            if (deadApps.isNotEmpty()) {
+                append("❌ Недоступно: ")
+                append(deadApps.joinToString(", ") { it.appLabel })
+            } else if (deadServices.isEmpty()) {
+                append("Все проверяемые сервисы доступны")
+            }
+        }
+
+        val updatedNotification = notification(title, body)
+        manager.notify(NOTIFICATION_ID, updatedNotification)
+
+        UrlTestWidget.render(this, serviceResults)
     }
 
     private fun installedAppLabels(): Map<String, String> {

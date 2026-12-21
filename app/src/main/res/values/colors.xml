@@ -14,4 +14,13 @@
     <color name="bunker_warning">#e5ae4b</color>
     <color name="bunker_error">#e0444e</color>
     <color name="bunker_info">#75a7e8</color>
+    <color name="bunker_surface_top">#171a20</color>
+    <color name="bunker_gradient_start">#15181e</color>
+    <color name="bunker_gradient_end">#101216</color>
+    <color name="bunker_red_deep">#7f1d24</color>
+    <color name="bunker_success_soft">#123326</color>
+    <color name="bunker_warning_soft">#33260f</color>
+    <color name="bunker_error_soft">#35191d</color>
+    <color name="bunker_info_soft">#12283d</color>
+    <color name="bunker_divider">#22262d</color>
 </resources>

@@ -3,12 +3,23 @@ package com.bunker.urltest
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.async
 import kotlinx.coroutines.awaitAll
+import kotlinx.coroutines.coroutineScope
+import kotlinx.coroutines.suspendCancellableCoroutine
+import kotlinx.coroutines.sync.Semaphore
+import kotlinx.coroutines.sync.withPermit
 import kotlinx.coroutines.withContext
-import java.net.HttpURLConnection
-import java.net.URL
+import okhttp3.Call
+import okhttp3.Callback
+import okhttp3.Request
+import okhttp3.Response
+import java.io.IOException
 import java.util.Locale
+import kotlin.coroutines.resume
 
 object AppNetworkChecker {
+    private const val MAX_PARALLEL_HOST_CHECKS = 6
+    // Shared across all app checks so many selected apps cannot multiply sockets.
+    private val hostSemaphore = Semaphore(MAX_PARALLEL_HOST_CHECKS)
     private val profiles: Map<String, List<String>> = mapOf(
         "org.telegram.messenger" to listOf("telegram.org", "api.telegram.org", "t.me"),
         "org.telegram.messenger.web" to listOf("telegram.org", "api.telegram.org", "t.me"),
@@ -87,12 +98,16 @@ object AppNetworkChecker {
             )
         }
 
-        val results = hosts.map { host ->
-            async {
-                val (ok, latency) = checkHost(host)
-                Triple(host, ok, latency)
-            }
-        }.awaitAll()
+        val results = coroutineScope {
+            hosts.map { host ->
+                async {
+                    hostSemaphore.withPermit {
+                        val (ok, latency) = checkHost(host)
+                        Triple(host, ok, latency)
+                    }
+                }
+            }.awaitAll()
+        }
 
         val available = results.filter { it.second }.map { it.first }
         val latencies = results.mapNotNull { it.third }
@@ -108,32 +123,46 @@ object AppNetworkChecker {
         )
     }
 
-    private suspend fun checkHost(host: String): Pair<Boolean, Long?> = withContext(Dispatchers.IO) {
-        val startTime = System.nanoTime()
-        var conn: HttpURLConnection? = null
-        try {
-            val url = URL("https://$host/")
-            conn = url.openConnection() as HttpURLConnection
-            conn.requestMethod = "GET"
-            conn.connectTimeout = 2500
-            conn.readTimeout = 2500
-            conn.instanceFollowRedirects = true
-            conn.setRequestProperty("User-Agent", "Mozilla/5.0 (Linux; Android 14) AppleWebKit/537.36")
-            conn.setRequestProperty("Connection", "close")
-            conn.setRequestProperty("Accept", "*/*")
-            conn.setRequestProperty("Range", "bytes=0-0")
-            val responseCode = conn.responseCode
-            val latency = (System.nanoTime() - startTime) / 1_000_000
-            Pair(responseCode in 200..399, latency)
-        } catch (_: Throwable) {
-            Pair(false, null)
-        } finally {
-            try {
-                conn?.disconnect()
+    private suspend fun checkHost(host: String): Pair<Boolean, Long?> =
+        suspendCancellableCoroutine { cont ->
+            val startTime = System.nanoTime()
+            val request = try {
+                Request.Builder()
+                    .url("https://$host/")
+                    .header("User-Agent", "Mozilla/5.0 (Linux; Android 14) AppleWebKit/537.36")
+                    .header("Connection", "close")
+                    .header("Accept", "*/*")
+                    .header("Range", "bytes=0-0")
+                    .get()
+                    .build()
             } catch (_: Exception) {
+                if (cont.isActive) cont.resume(Pair(false, null))
+                return@suspendCancellableCoroutine
             }
+
+            val call = HttpClients.probe.newCall(request)
+            cont.invokeOnCancellation {
+                try {
+                    call.cancel()
+                } catch (_: Exception) {
+                }
+            }
+            call.enqueue(object : Callback {
+                override fun onFailure(call: Call, e: IOException) {
+                    if (cont.isActive) cont.resume(Pair(false, null))
+                }
+
+                override fun onResponse(call: Call, response: Response) {
+                    val latency = (System.nanoTime() - startTime) / 1_000_000
+                    val code = response.code
+                    try {
+                        response.close()
+                    } catch (_: Exception) {
+                    }
+                    if (cont.isActive) cont.resume(Pair(code in 200..399, latency))
+                }
+            })
         }
-    }
 
     private fun guessHosts(packageName: String, appLabel: String): List<String> {
         val candidates = mutableListOf<String>()
