@@ -86,11 +86,21 @@ jobs:
           ./gradlew assembleRelease --stacktrace
 
       - name: Verify APK signature
+        env:
+          EXPECTED_CERT_SHA256: "AA:3E:32:A8:CA:58:55:AB:F1:04:85:7F:D3:91:C1:12:8C:31:F6:9D:CE:0A:48:CE:80:9F:F6:A4:7D:87:B6:1E"
         run: |
           set -euo pipefail
           APK_FILE="$(find app/build/outputs/apk/release/ -name "*.apk" -print -quit)"
           test -n "$APK_FILE"
           "$ANDROID_HOME/build-tools/37.0.0/apksigner" verify --verbose "$APK_FILE"
+          CERTS="$("$ANDROID_HOME/build-tools/37.0.0/apksigner" verify --print-certs "$APK_FILE")"
+          printf '%s\n' "$CERTS"
+          ACTUAL="$(printf '%s\n' "$CERTS" | sed -n 's/^.*certificate SHA-256 digest: //p' | head -n 1 | tr '[:lower:]' '[:upper:]')"
+          EXPECTED="$(printf '%s' "$EXPECTED_CERT_SHA256" | tr -d ':')"
+          if [ -z "$ACTUAL" ] || [ "$ACTUAL" != "$EXPECTED" ]; then
+            echo "::error::Release APK signing certificate does not match the rotated Bunker URL Test key."
+            exit 1
+          fi
 
       - name: Prepare APK Artifacts
         run: |
@@ -117,13 +127,16 @@ jobs:
         uses: softprops/action-gh-release@v2
         with:
           tag_name: ${{ startsWith(github.ref, 'refs/tags/') && github.ref_name || format('v{0}', steps.version.outputs.version) }}
-          name: "Bunker URL Test v${{ steps.version.outputs.version }} — Stability & Design"
+          name: "Bunker URL Test v${{ steps.version.outputs.version }} — новая подпись и исправления"
           draft: false
           prerelease: false
           make_latest: true
           files: release-apk/*.apk
           body: |
-            🛡️ **BUNKER URL TEST v${{ steps.version.outputs.version }} — стабильность и обновлённый дизайн**
+            🛡️ **BUNKER URL TEST v${{ steps.version.outputs.version }} — новая подпись и исправления**
+
+            ### ⚠️ Важно: нужна переустановка
+            Ключ подписи приложения заменён на новый. Если у вас уже установлена старая версия, удалите её и установите этот APK заново: обновление поверх старой версии не установится. При удалении данные приложения будут потеряны.
 
             ### ⚡ Что нового:
             - Сетевые проверки переведены на OkHttp: запросы корректно отменяются при остановке мониторинга и смене экрана.
