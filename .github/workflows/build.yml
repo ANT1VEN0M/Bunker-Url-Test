@@ -58,6 +58,13 @@ jobs:
           chmod +x gradlew
           ./gradlew assembleRelease --stacktrace
 
+      - name: Verify APK signature
+        run: |
+          set -euo pipefail
+          APK_FILE="$(find app/build/outputs/apk/release/ -name "*.apk" -print -quit)"
+          test -n "$APK_FILE"
+          "$ANDROID_HOME/build-tools/37.0.0/apksigner" verify --verbose "$APK_FILE"
+
       - name: Prepare APK Artifacts
         run: |
           mkdir -p release-apk
