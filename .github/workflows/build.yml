@@ -45,12 +45,27 @@ jobs:
           cmdline-tools-version: '14742923'
           packages: 'platforms;android-37.0 build-tools;37.0.0 platform-tools'
 
-      - name: Verify release signing keystore
+      - name: Prepare release signing keystore from secrets
+        env:
+          BUNKER_URL_TEST_KEYSTORE_BASE64: ${{ secrets.BUNKER_URL_TEST_KEYSTORE_BASE64 }}
+          BUNKER_URL_TEST_STORE_PASSWORD: ${{ secrets.BUNKER_URL_TEST_STORE_PASSWORD }}
+          BUNKER_URL_TEST_KEY_ALIAS: ${{ secrets.BUNKER_URL_TEST_KEY_ALIAS }}
+          BUNKER_URL_TEST_KEY_PASSWORD: ${{ secrets.BUNKER_URL_TEST_KEY_PASSWORD }}
         run: |
-          if [ ! -s "app/bunker-release.jks" ]; then
-            echo "::error::Release signing keystore is missing. Refusing to publish an unsigned APK."
-            exit 1
-          fi
+          for name in BUNKER_URL_TEST_KEYSTORE_BASE64 BUNKER_URL_TEST_STORE_PASSWORD BUNKER_URL_TEST_KEY_ALIAS BUNKER_URL_TEST_KEY_PASSWORD; do
+            if [ -z "${!name}" ]; then echo "::error::Missing signing secret: $name"; exit 1; fi
+          done
+          KEY_DIR="$RUNNER_TEMP/bunker-url-test-signing"
+          mkdir -p "$KEY_DIR"
+          printf '%s' "$BUNKER_URL_TEST_KEYSTORE_BASE64" | base64 --decode > "$KEY_DIR/bunker-release.jks"
+          test -s "$KEY_DIR/bunker-release.jks"
+          keytool -list -keystore "$KEY_DIR/bunker-release.jks" -storepass "$BUNKER_URL_TEST_STORE_PASSWORD" -alias "$BUNKER_URL_TEST_KEY_ALIAS" >/dev/null
+          {
+            echo "BUNKER_URL_TEST_KEYSTORE_PATH=$KEY_DIR/bunker-release.jks"
+            echo "BUNKER_URL_TEST_STORE_PASSWORD=$BUNKER_URL_TEST_STORE_PASSWORD"
+            echo "BUNKER_URL_TEST_KEY_ALIAS=$BUNKER_URL_TEST_KEY_ALIAS"
+            echo "BUNKER_URL_TEST_KEY_PASSWORD=$BUNKER_URL_TEST_KEY_PASSWORD"
+          } >> "$GITHUB_ENV"
 
       - name: Build Release APK
         run: |

@@ -19,18 +19,28 @@ android {
         }
     }
 
-    // SIGNING ROTATION REQUIRED: storeFile/passwords below are legacy literals
-    // tracked in git history — treat this key as exposed. See docs/SIGNING_ROTATION_RU.md.
-    // Do not delete app/bunker-release.jks until a rotated key is in CI secrets
-    // and build.gradle.kts reads it from the environment (pattern: Bunker-Clipboard-Android).
+    // Release signing comes from the environment only (CI secrets / local env).
+    // The keystore and passwords must never be committed. See docs/SIGNING_ROTATION_RU.md.
+    val signingStorePath = System.getenv("BUNKER_URL_TEST_KEYSTORE_PATH")
+    val signingStorePassword = System.getenv("BUNKER_URL_TEST_STORE_PASSWORD")
+    val signingKeyAlias = System.getenv("BUNKER_URL_TEST_KEY_ALIAS")
+    val signingKeyPassword = System.getenv("BUNKER_URL_TEST_KEY_PASSWORD")
+    val signingReady = !signingStorePath.isNullOrBlank() &&
+        !signingStorePassword.isNullOrBlank() &&
+        !signingKeyAlias.isNullOrBlank() &&
+        !signingKeyPassword.isNullOrBlank() &&
+        file(signingStorePath).exists()
+
     signingConfigs {
         create("release") {
-            storeFile = file("bunker-release.jks")
-            storePassword = "bunker2026"
-            keyAlias = "bunker"
-            keyPassword = "bunker2026"
-            enableV1Signing = true
-            enableV2Signing = true
+            if (signingReady) {
+                storeFile = file(signingStorePath)
+                storePassword = signingStorePassword
+                keyAlias = signingKeyAlias
+                keyPassword = signingKeyPassword
+                enableV1Signing = true
+                enableV2Signing = true
+            }
         }
     }
 
@@ -41,7 +51,9 @@ android {
                 getDefaultProguardFile("proguard-android-optimize.txt"),
                 "proguard-rules.pro"
             )
-            signingConfig = signingConfigs.getByName("release")
+            if (signingReady) {
+                signingConfig = signingConfigs.getByName("release")
+            }
         }
     }
     compileOptions {
