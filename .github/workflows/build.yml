@@ -57,7 +57,7 @@ jobs:
           done
           KEY_DIR="$RUNNER_TEMP/bunker-url-test-signing"
           mkdir -p "$KEY_DIR"
-          printf '%s' "$BUNKER_URL_TEST_KEYSTORE_BASE64" | base64 --decode > "$KEY_DIR/bunker-release.jks"
+          printf '%s' "$BUNKER_URL_TEST_KEYSTORE_BASE64" | tr -d ' \r\n\t' | base64 --decode > "$KEY_DIR/bunker-release.jks"
           test -s "$KEY_DIR/bunker-release.jks"
           keytool -list -keystore "$KEY_DIR/bunker-release.jks" -storepass "$BUNKER_URL_TEST_STORE_PASSWORD" -alias "$BUNKER_URL_TEST_KEY_ALIAS" >/dev/null
           {
