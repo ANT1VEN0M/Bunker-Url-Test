@@ -14,3 +14,15 @@
 .cxx
 local.properties
 /app/bunker-release.jks
+.gradle/
+.idea/
+build/
+*/build/
+captures/
+.externalNativeBuild/
+.cxx/
+*.apk
+*.aab
+*.jks
+keystore.properties
+*.keystore

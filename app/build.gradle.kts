@@ -19,6 +19,10 @@ android {
         }
     }
 
+    // SIGNING ROTATION REQUIRED: storeFile/passwords below are legacy literals
+    // tracked in git history — treat this key as exposed. See docs/SIGNING_ROTATION_RU.md.
+    // Do not delete app/bunker-release.jks until a rotated key is in CI secrets
+    // and build.gradle.kts reads it from the environment (pattern: Bunker-Clipboard-Android).
     signingConfigs {
         create("release") {
             storeFile = file("bunker-release.jks")

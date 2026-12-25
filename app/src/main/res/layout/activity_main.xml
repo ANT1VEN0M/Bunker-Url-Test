@@ -49,22 +49,9 @@
                     android:layout_width="match_parent"
                     android:layout_height="wrap_content"
                     android:layout_marginTop="2dp"
-                    android:text="LIVE NETWORK MONITOR"
-                    android:letterSpacing="0.12"/>
+                    android:text="Мониторинг сети"
+                    android:letterSpacing="0.02"/>
             </LinearLayout>
-            <TextView
-                android:textSize="10sp"
-                android:textStyle="bold"
-                android:textColor="@color/bunker_red"
-                android:background="@drawable/bunker_badge_outline"
-                android:paddingTop="6dp"
-                android:paddingBottom="6dp"
-                android:layout_width="wrap_content"
-                android:layout_height="wrap_content"
-                android:text="LIVE"
-                android:paddingStart="10dp"
-                android:paddingEnd="10dp"
-                android:letterSpacing="0.08"/>
         </LinearLayout>
         <TextView
             android:id="@+id/summary"
@@ -78,8 +65,8 @@
             android:layout_width="match_parent"
             android:layout_height="wrap_content"
             android:layout_marginTop="@dimen/bunker_section_gap"
-            android:text="ПРОВЕРКА ПРИЛОЖЕНИЙ"
-            android:letterSpacing="0.1"/>
+            android:text="Проверка приложений"
+            android:letterSpacing="0.02"/>
         <TextView
             android:textSize="12sp"
             android:textColor="@color/bunker_text_secondary"
@@ -97,7 +84,7 @@
             android:layout_width="match_parent"
             android:layout_height="@dimen/bunker_touch_target"
             android:layout_marginTop="@dimen/bunker_space_md"
-            android:text="ВЫБРАТЬ ПРИЛОЖЕНИЯ"
+            android:text="Выбрать приложения"
             android:textAllCaps="false"/>
         <LinearLayout
             android:orientation="vertical"
@@ -114,8 +101,8 @@
             android:layout_width="match_parent"
             android:layout_height="wrap_content"
             android:layout_marginTop="@dimen/bunker_section_gap"
-            android:text="МОНИТОРИНГ СЕРВИСОВ"
-            android:letterSpacing="0.1"/>
+            android:text="Мониторинг сервисов"
+            android:letterSpacing="0.02"/>
         <LinearLayout
             android:orientation="vertical"
             android:id="@+id/results"
@@ -155,7 +142,7 @@
             android:layout_width="match_parent"
             android:layout_height="@dimen/bunker_touch_target"
             android:layout_marginTop="@dimen/bunker_space_md"
-            android:text="◉  АУДИТ АДРЕСОВ"
+            android:text="◉  Аудит адресов"
             android:textAllCaps="false"/>
         <Button
             android:textSize="14sp"
@@ -166,7 +153,7 @@
             android:layout_width="match_parent"
             android:layout_height="@dimen/bunker_touch_target"
             android:layout_marginTop="@dimen/bunker_space_sm"
-            android:text="ОСТАНОВИТЬ ПРОВЕРКУ"
+            android:text="Остановить проверку"
             android:textAllCaps="false"/>
         <Button
             android:textSize="14sp"
@@ -176,7 +163,7 @@
             android:layout_width="match_parent"
             android:layout_height="@dimen/bunker_touch_target"
             android:layout_marginTop="@dimen/bunker_space_sm"
-            android:text="＋  ДОБАВИТЬ СЕРВИС"
+            android:text="＋  Добавить сервис"
             android:textAllCaps="false"/>
         <Button
             android:textSize="14sp"
@@ -186,7 +173,7 @@
             android:layout_width="match_parent"
             android:layout_height="@dimen/bunker_touch_target"
             android:layout_marginTop="@dimen/bunker_space_sm"
-            android:text="↶  ВЕРНУТЬ СТАНДАРТНЫЕ"
+            android:text="↶  Вернуть стандартные"
             android:textAllCaps="false"/>
         <TextView
             android:textSize="11sp"

@@ -82,7 +82,7 @@
         <Button
             android:id="@+id/btnDialogCancel"
             android:layout_width="wrap_content"
-            android:layout_height="38dp"
+            android:layout_height="@dimen/bunker_touch_target"
             android:text="@string/btn_cancel"
             android:textColor="@color/bunker_text_secondary"
             android:background="@drawable/bunker_button_secondary"
@@ -92,7 +92,7 @@
         <Button
             android:id="@+id/btnDialogSave"
             android:layout_width="wrap_content"
-            android:layout_height="38dp"
+            android:layout_height="@dimen/bunker_touch_target"
             android:text="@string/btn_save"
             android:textColor="@color/bunker_text"
             android:background="@drawable/bunker_button_primary"
